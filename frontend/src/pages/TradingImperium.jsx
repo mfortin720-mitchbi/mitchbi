@@ -139,8 +139,8 @@ const AccountStatus = (acc) => {
   return { label: '🟢 Actif', color: GREEN };
 };
 
-const CHALLENGE_STATUS_COLORS = { ongoing: BLUE, completed: GREEN, breached: RED, funded: '#9B59B6' };
-const CHALLENGE_STATUS_SUFFIX = { completed: ' ✓', breached: ' ✗', funded: ' 💰' };
+const CHALLENGE_STATUS_COLORS = { ongoing: BLUE, completed: GREEN, breached: RED, funded: '#9B59B6', reassigned: MUTED };
+const CHALLENGE_STATUS_SUFFIX = { completed: ' ✓', breached: ' ✗', funded: ' 💰', reassigned: ' ↪' };
 const PHASE2_COLOR = '#00BCD4'; // fond du badge pour toute license en phase/stage 2+ (statut "ongoing")
 
 // Numéro de phase extrait du texte libre challenge_phase (ex. "Stellar 2-Step (Phase 2)" -> 2,
@@ -332,7 +332,7 @@ export default function TradingImperium({ activeTab = 'overview', onTabChange })
 
   useEffect(() => {
     if (visibilityInitialized || accounts.length === 0) return;
-    setHiddenLogins(new Set(accounts.filter(a => a.challenge_status === 'breached').map(a => a.login)));
+    setHiddenLogins(new Set(accounts.filter(a => a.challenge_status === 'breached' || a.challenge_status === 'reassigned').map(a => a.login)));
     setVisibilityInitialized(true);
   }, [accounts, visibilityInitialized]);
   const visibleAccounts = useMemo(() => accounts.filter(a => !hiddenLogins.has(a.login)), [accounts, hiddenLogins]);
@@ -739,9 +739,10 @@ export default function TradingImperium({ activeTab = 'overview', onTabChange })
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {accounts.map(a => {
             const checked = !hiddenLogins.has(a.login);
-            const disabled = a.challenge_status === 'breached';
+            const disabled = a.challenge_status === 'breached' || a.challenge_status === 'reassigned';
+            const disabledTitle = a.challenge_status === 'reassigned' ? 'Licence réassignée à un autre système' : 'Licence désactivée (breached)';
             return (
-              <label key={a.login} title={disabled ? 'Licence désactivée (breached)' : ''} style={{
+              <label key={a.login} title={disabled ? disabledTitle : ''} style={{
                 display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, cursor: 'pointer',
                 padding: '4px 9px', borderRadius: 5, border: '0.5px solid #1e2130',
                 background: checked ? 'transparent' : '#1a1d27',
