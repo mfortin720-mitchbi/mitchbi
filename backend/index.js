@@ -22,6 +22,8 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.get('/confidentialite', require('./routes/confidentialite'));
+
 // Every /api/* route requires a valid Supabase session from here on.
 const { requireAuth } = require('./middleware/auth');
 app.use('/api', requireAuth);
